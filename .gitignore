@@ -33,3 +33,8 @@ dist-ssr
 # Env
 .env
 .env.local
+
+# Owner scripts output: cards, backups and rosters hold children's names
+out/
+backups/
+*.csv

@@ -4,6 +4,9 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Point Karma — direction D, palette D2 "Aqua".
+   One House colour per screen (your own), ink for text and mascots, cobalt for
+   the single main action. Rival colour appears only on the Houses screen. */
 @theme inline {
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -13,101 +16,67 @@
   --radius-3xl: calc(var(--radius) + 12px);
 
   --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-foreground: var(--ink);
   --color-surface: var(--surface);
-  --color-surface-elev: var(--surface-elev);
   --color-ink: var(--ink);
-  --color-ink-soft: var(--ink-soft);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
 
-  --color-purple: var(--purple);
-  --color-purple-deep: var(--purple-deep);
-  --color-purple-glow: var(--purple-glow);
-  --color-yellow: var(--yellow);
-  --color-yellow-soft: var(--yellow-soft);
-  --color-mint: var(--mint);
-  --color-mint-soft: var(--mint-soft);
+  --color-spikes: var(--spikes);
+  --color-spikes-edge: var(--spikes-edge);
+  --color-circles: var(--circles);
+  --color-circles-edge: var(--circles-edge);
+  --color-action: var(--action);
+  --color-action-edge: var(--action-edge);
+  --color-bubble: var(--bubble);
+  --color-ok: var(--ok);
 
-  --color-primary: var(--purple);
-  --color-primary-foreground: oklch(0.99 0 0);
-  --color-secondary: var(--mint);
-  --color-secondary-foreground: var(--purple-deep);
-  --color-accent: var(--yellow);
-  --color-accent-foreground: var(--purple-deep);
-  --color-destructive: oklch(0.6 0.22 25);
-  --color-destructive-foreground: oklch(0.99 0 0);
+  /* shadcn/ui parity */
+  --color-primary: var(--action);
+  --color-primary-foreground: #ffffff;
+  --color-secondary: var(--circles);
+  --color-secondary-foreground: var(--ink);
+  --color-accent: var(--spikes);
+  --color-accent-foreground: var(--ink);
+  --color-destructive: #c2362b;
+  --color-destructive-foreground: #ffffff;
   --color-card: var(--surface);
   --color-card-foreground: var(--ink);
   --color-popover: var(--surface);
   --color-popover-foreground: var(--ink);
   --color-input: var(--border);
-  --color-ring: var(--purple);
+  --color-ring: var(--action);
   --color-ring-offset-background: var(--background);
 
-  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Unbounded", "Onest", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Onest", ui-sans-serif, system-ui, sans-serif;
+  --font-hand: "Caveat", "Onest", cursive;
 }
 
 :root {
   --radius: 1.25rem;
 
-  /* Brand */
-  --purple:       oklch(0.36 0.18 295);     /* #5B2C9D-ish */
-  --purple-deep:  oklch(0.24 0.14 295);
-  --purple-glow:  oklch(0.55 0.22 300);
-  --yellow:       oklch(0.90 0.18 95);      /* #FFD23F-ish */
-  --yellow-soft:  oklch(0.95 0.10 95);
-  --mint:         oklch(0.86 0.13 175);     /* #7EE0C0-ish */
-  --mint-soft:    oklch(0.94 0.07 175);
+  --background: #eff6f7;
+  --surface: #ffffff;
+  --ink: #10243a;
+  --muted: #e3edef;
+  --muted-foreground: #4e6072;
+  --border: #d6e2e5;
 
-  /* Surfaces */
-  --background:   oklch(0.985 0.005 295);
-  --surface:      oklch(1 0 0);
-  --surface-elev: oklch(0.99 0.008 295);
-  --ink:          oklch(0.18 0.04 295);
-  --ink-soft:     oklch(0.32 0.04 295);
-  --muted:        oklch(0.95 0.01 295);
-  --muted-foreground: oklch(0.5 0.03 295);
-  --border:       oklch(0.92 0.015 295);
+  --spikes: #ffc53d;
+  --spikes-edge: #d99a0b;
+  --circles: #63cfd6;
+  --circles-edge: #2fa3ab;
+  --action: #2b3fd6;
+  --action-edge: #17248f;
+  --bubble: #dce6ff;
+  --ok: #1b6f76;
 
-  /* Gradients & shadows */
-  --gradient-balance: linear-gradient(135deg, oklch(0.30 0.16 295) 0%, oklch(0.42 0.22 300) 55%, oklch(0.55 0.22 305) 100%);
-  --gradient-purple-soft: linear-gradient(135deg, oklch(0.96 0.03 295), oklch(0.92 0.05 300));
-  --gradient-spike: linear-gradient(135deg, oklch(0.36 0.18 295) 0%, oklch(0.45 0.20 300) 100%);
-  --gradient-circle: linear-gradient(135deg, oklch(0.86 0.13 175) 0%, oklch(0.78 0.15 180) 100%);
-
-  --shadow-card: 0 8px 24px -12px oklch(0.30 0.16 295 / 0.25), 0 2px 6px -2px oklch(0.30 0.16 295 / 0.08);
-  --shadow-balance: 0 20px 50px -20px oklch(0.36 0.20 300 / 0.55), 0 8px 20px -8px oklch(0.36 0.20 300 / 0.35);
-  --shadow-glow-yellow: 0 10px 30px -10px oklch(0.90 0.18 95 / 0.55);
-  --shadow-glow-mint: 0 10px 30px -10px oklch(0.86 0.13 175 / 0.55);
-
-  /* shadcn parity (unused but safe) */
   --foreground: var(--ink);
-  --card-foreground: var(--ink);
-  --popover-foreground: var(--ink);
-  --secondary-foreground: var(--purple-deep);
-  --accent-foreground: var(--purple-deep);
-  --primary-foreground: oklch(0.99 0 0);
-  --destructive: oklch(0.6 0.22 25);
-  --destructive-foreground: oklch(0.99 0 0);
+  --primary: var(--action);
+  --ring: var(--action);
   --input: var(--border);
-  --ring: var(--purple);
-  --chart-1: var(--purple);
-  --chart-2: var(--mint);
-  --chart-3: var(--yellow);
-  --chart-4: var(--purple-glow);
-  --chart-5: oklch(0.7 0.15 320);
-  --sidebar: var(--surface);
-  --sidebar-foreground: var(--ink);
-  --sidebar-primary: var(--purple);
-  --sidebar-primary-foreground: oklch(0.99 0 0);
-  --sidebar-accent: var(--muted);
-  --sidebar-accent-foreground: var(--purple-deep);
-  --sidebar-border: var(--border);
-  --sidebar-ring: var(--purple);
-  --primary: var(--purple);
 }
 
 @layer base {
@@ -115,34 +84,69 @@
     border-color: var(--color-border);
   }
 
-  html, body {
+  html,
+  body {
     background-color: var(--color-background);
     color: var(--color-ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button {
+    font-family: inherit;
   }
 }
 
 @utility font-display {
   font-family: var(--font-display);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
+  /* Keeps the thousands gap in "1 240" visible in any fallback font. */
+  word-spacing: 0.14em;
 }
 
-@utility shine-sweep {
-  position: relative;
-  overflow: hidden;
-  &::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(115deg, transparent 30%, oklch(1 0 0 / 0.25) 50%, transparent 70%);
-    transform: translateX(-100%);
-    animation: shine 3.5s ease-in-out infinite;
+@utility font-hand {
+  font-family: var(--font-hand);
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* The one main action on a screen: a chunky button with a solid edge that
+   sinks when pressed. */
+@utility tactile {
+  box-shadow: 0 6px 0 var(--tactile-edge, var(--action-edge));
+  transition:
+    transform 80ms ease-out,
+    box-shadow 80ms ease-out;
+  &:active:not(:disabled) {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 var(--tactile-edge, var(--action-edge));
+  }
+  &:disabled {
+    opacity: 0.55;
   }
 }
 
-@keyframes shine {
-  0%   { transform: translateX(-100%); }
-  60%  { transform: translateX(100%); }
-  100% { transform: translateX(100%); }
+/* Glass belongs on the control layer only — never under body text. */
+@utility glass {
+  background: rgb(255 255 255 / 0.62);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgb(255 255 255 / 0.9);
+}
+
+@keyframes mascot-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@utility mascot-bob {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: mascot-bob 3.2s ease-in-out infinite;
+  }
 }
