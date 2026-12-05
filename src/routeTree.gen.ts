@@ -9,30 +9,18 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as RewardsRouteImport } from './routes/rewards'
-import { Route as ClansRouteImport } from './routes/clans'
-import { Route as ChallengesRouteImport } from './routes/challenges'
-import { Route as AdminRouteImport } from './routes/admin'
+import { Route as TeamRouteImport } from './routes/team'
+import { Route as HousesRouteImport } from './routes/houses'
 import { Route as IndexRouteImport } from './routes/index'
 
-const RewardsRoute = RewardsRouteImport.update({
-  id: '/rewards',
-  path: '/rewards',
+const TeamRoute = TeamRouteImport.update({
+  id: '/team',
+  path: '/team',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ClansRoute = ClansRouteImport.update({
-  id: '/clans',
-  path: '/clans',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ChallengesRoute = ChallengesRouteImport.update({
-  id: '/challenges',
-  path: '/challenges',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminRoute = AdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
+const HousesRoute = HousesRouteImport.update({
+  id: '/houses',
+  path: '/houses',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IndexRoute = IndexRouteImport.update({
@@ -43,70 +31,48 @@ const IndexRoute = IndexRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/admin': typeof AdminRoute
-  '/challenges': typeof ChallengesRoute
-  '/clans': typeof ClansRoute
-  '/rewards': typeof RewardsRoute
+  '/houses': typeof HousesRoute
+  '/team': typeof TeamRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/admin': typeof AdminRoute
-  '/challenges': typeof ChallengesRoute
-  '/clans': typeof ClansRoute
-  '/rewards': typeof RewardsRoute
+  '/houses': typeof HousesRoute
+  '/team': typeof TeamRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/admin': typeof AdminRoute
-  '/challenges': typeof ChallengesRoute
-  '/clans': typeof ClansRoute
-  '/rewards': typeof RewardsRoute
+  '/houses': typeof HousesRoute
+  '/team': typeof TeamRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/admin' | '/challenges' | '/clans' | '/rewards'
+  fullPaths: '/' | '/houses' | '/team'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/admin' | '/challenges' | '/clans' | '/rewards'
-  id: '__root__' | '/' | '/admin' | '/challenges' | '/clans' | '/rewards'
+  to: '/' | '/houses' | '/team'
+  id: '__root__' | '/' | '/houses' | '/team'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AdminRoute: typeof AdminRoute
-  ChallengesRoute: typeof ChallengesRoute
-  ClansRoute: typeof ClansRoute
-  RewardsRoute: typeof RewardsRoute
+  HousesRoute: typeof HousesRoute
+  TeamRoute: typeof TeamRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/rewards': {
-      id: '/rewards'
-      path: '/rewards'
-      fullPath: '/rewards'
-      preLoaderRoute: typeof RewardsRouteImport
+    '/team': {
+      id: '/team'
+      path: '/team'
+      fullPath: '/team'
+      preLoaderRoute: typeof TeamRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/clans': {
-      id: '/clans'
-      path: '/clans'
-      fullPath: '/clans'
-      preLoaderRoute: typeof ClansRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/challenges': {
-      id: '/challenges'
-      path: '/challenges'
-      fullPath: '/challenges'
-      preLoaderRoute: typeof ChallengesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin': {
-      id: '/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AdminRouteImport
+    '/houses': {
+      id: '/houses'
+      path: '/houses'
+      fullPath: '/houses'
+      preLoaderRoute: typeof HousesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/': {
@@ -121,10 +87,8 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AdminRoute: AdminRoute,
-  ChallengesRoute: ChallengesRoute,
-  ClansRoute: ClansRoute,
-  RewardsRoute: RewardsRoute,
+  HousesRoute: HousesRoute,
+  TeamRoute: TeamRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

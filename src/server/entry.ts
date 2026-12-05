@@ -10,7 +10,7 @@ import type { EntryResponse } from "../lib/app-entry";
 
 /**
  * Verify the caller's Telegram `initData`, run the idempotent first-login flow,
- * and return the user's current status + House — or a distinguishable failure
+ * and return the user's current status + House + a session token — or a distinguishable failure
  * reason (never throws for a validation failure, so the client can display it).
  * Call from the client as `enterApp({ data: webApp.initData })`.
  */
@@ -43,9 +43,16 @@ export const enterApp = createServerFn({ method: "POST" })
         user: result.data.user,
         startParam: result.data.startParam,
       });
+      const [{ issueSession }, { getRole }] = await Promise.all([
+        import("./session"),
+        import("./roles"),
+      ]);
+      const role = await getRole(result.data.user.id);
       // status/house are not PII (pending|active|rejected, circles|spikes).
-      console.log(`[enterApp] success — status=${entry.status}, house=${entry.house ?? "null"}`);
-      return { ok: true, status: entry.status, house: entry.house };
+      console.log(
+        `[enterApp] success — status=${entry.status}, house=${entry.house ?? "null"}, role=${role ?? "none"}`,
+      );
+      return { ok: true, ...entry, role, session: issueSession(result.data.user.id) };
     } catch (err) {
       const name = err instanceof Error ? err.name : "NonError";
       const message = err instanceof Error ? err.message : String(err);

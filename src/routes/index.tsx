@@ -1,153 +1,233 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { motion } from "framer-motion";
-import { Check, HelpCircle, Sparkles, Users } from "lucide-react";
-import { season, activity } from "../lib/mock";
-import { LogoMark } from "../components/pc/LogoMark";
-import { InviteSheet } from "../components/pc/InviteSheet";
-import { useCurrentUser } from "../lib/telegram-auth";
+
+import { HOUSE_BG, HOUSE_NAME, Mascot, Scribble, type Mood } from "../components/karma/Mascot";
+import type { HomeData } from "../lib/api-types";
+import { deadline, num, plural } from "../lib/format";
+import { useHome } from "../lib/queries";
+import { haptic, shareText } from "../lib/telegram";
+import { useTelegramAuth } from "../lib/telegram-auth";
+
+const BOT_USERNAME = import.meta.env.VITE_BOT_USERNAME ?? "PointCampSagaBot";
 
 export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: "Wallet · Point Camp" },
-      { name: "description", content: "Your points, your karma, your season — all in one place." },
-    ],
-  }),
-  component: Wallet,
+  component: MePage,
 });
 
-function Wallet() {
-  const [inviteOpen, setInviteOpen] = useState(false);
-  const user = useCurrentUser();
-  const pct = ((season.totalDays - season.daysLeft) / season.totalDays) * 100;
+function MePage() {
+  const { entry, role, demo } = useTelegramAuth();
+  const home = useHome();
+
+  // A team member who isn't a participant has no profile of their own.
+  if (!demo && !entry?.memberId && role) return <TeamOnly />;
+
+  if (home.isPending) return <p className="px-6 pt-10 text-sm text-muted-foreground">Завантажуємо…</p>;
+  if (home.isError || !home.data) {
+    return (
+      <div className="flex flex-col gap-3 px-6 pt-10">
+        <p className="text-[15px] font-semibold">Не вдалося завантажити дані.</p>
+        <button
+          type="button"
+          onClick={() => home.refetch()}
+          className="self-start rounded-2xl bg-surface px-5 py-3 text-sm font-bold"
+        >
+          Спробувати ще раз
+        </button>
+      </div>
+    );
+  }
+  return <Me data={home.data} />;
+}
+
+function TeamOnly() {
+  return (
+    <div className="flex flex-col gap-4 px-6 pt-12">
+      <h1 className="text-[26px] font-extrabold tracking-tight">Ти в команді</h1>
+      <p className="text-[15px] leading-relaxed text-muted-foreground">
+        Нараховуй бали й підтверджуй вхід на екрані команди. Рахунок Домів — на вкладці «Доми».
+      </p>
+      <Link
+        to="/team"
+        className="tactile flex min-h-14 items-center justify-center rounded-[20px] bg-action text-[17px] font-extrabold text-white"
+      >
+        Відкрити екран команди
+      </Link>
+    </div>
+  );
+}
+
+/** What the mascot says and how it looks, from the House's standing. */
+function mascotLine(lead: number | null): { text: string; mood: Mood } {
+  if (lead === null) return { text: "Радий тебе бачити!", mood: "happy" };
+  if (lead > 0) return { text: `Ми попереду на ${num(lead)}!`, mood: "happy" };
+  if (lead < 0) return { text: `Наздоженемо! Ще ${num(-lead)}`, mood: "determined" };
+  return { text: "Порівну. Твій хід!", mood: "calm" };
+}
+
+function Me({ data }: { data: HomeData }) {
+  const line = mascotLine(data.lead);
+  const toNext = data.status.nextMin !== null ? data.status.nextMin - data.karma : null;
+  const heroBg = data.house ? HOUSE_BG[data.house] : "bg-surface";
 
   return (
-    <div className="px-5 pt-6">
-      {/* Header */}
+    <div className="flex flex-col gap-3.5 px-[18px] pt-[18px]">
       <header className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          {user.photoUrl ? (
-            <img
-              src={user.photoUrl}
-              alt={user.name}
-              className="h-11 w-11 rounded-2xl object-cover shadow-[var(--shadow-card)]"
-            />
-          ) : (
-            <div className="grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br from-purple to-purple-glow font-display text-lg font-bold text-white shadow-[var(--shadow-card)]">
-              {user.initial}
-            </div>
-          )}
-          <div className="min-w-0">
-            <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Welcome back</p>
-            <p className="font-display text-lg font-bold leading-tight">Hey, {user.name} 👋</p>
-          </div>
-        </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-yellow px-3 py-1.5 text-xs font-bold text-purple-deep shadow-[var(--shadow-glow-yellow)]">
-          <span className="text-sm leading-none">▲</span> Spikes
+        <h1 className="text-[22px] font-extrabold tracking-tight">{data.name}</h1>
+        <span className="rounded-[14px] bg-ink px-3 py-1.5 text-xs font-bold text-white">
+          {data.status.name}
         </span>
       </header>
 
-      {/* Balance card */}
-      <motion.section
-        initial={{ y: 12, opacity: 0 }} animate={{ y: 0, opacity: 1 }}
-        transition={{ delay: 0.05 }}
-        className="shine-sweep relative mt-6 overflow-hidden rounded-[28px] p-6 text-white shadow-[var(--shadow-balance)]"
-        style={{ background: "var(--gradient-balance)" }}
-      >
-        <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-yellow/30 blur-2xl" />
-        <div className="pointer-events-none absolute -left-8 bottom-0 h-28 w-28 rounded-full bg-mint/20 blur-2xl" />
-        <div className="relative flex items-center justify-between">
-          <p className="text-xs uppercase tracking-[0.22em] text-white/70">Spendable balance</p>
-          <LogoMark size={26} />
-        </div>
-        <div className="relative mt-4 flex items-baseline gap-2">
-          <span className="text-yellow text-3xl font-display">✦</span>
-          <span className="font-display text-5xl font-bold tracking-tight tabular-nums">
-            {user.balance.toLocaleString()}
+      <section className={`relative h-[252px] overflow-hidden rounded-[36px] px-[22px] py-5 ${heroBg}`}>
+        <p className="text-[13px] font-extrabold tracking-[0.12em]">КАРМА</p>
+        <p className="font-display text-[62px] font-black leading-none">{num(data.karma)}</p>
+        <div className="absolute left-[22px] top-[112px] flex -rotate-3 flex-col">
+          <span className="font-hand text-2xl">
+            {toNext !== null ? `ще ${num(toNext)} до нового статусу` : "ти на самій вершині!"}
           </span>
-          <span className="font-display text-lg font-semibold text-white/80">PNT</span>
+          <Scribble width={190} />
         </div>
-        <div className="relative mt-5 flex items-center justify-between text-xs">
-          <span className="text-white/70">Spend on rewards</span>
-          <button
-            onClick={() => setInviteOpen(true)}
-            className="rounded-full bg-white/15 px-3 py-1.5 font-semibold backdrop-blur-sm hover:bg-white/25 transition"
-          >
-            + Earn more
-          </button>
-        </div>
-      </motion.section>
-
-      {/* Karma + Season */}
-      <section className="mt-4 grid grid-cols-5 gap-3">
-        <div className="col-span-3 rounded-2xl border border-border bg-surface p-4 shadow-[var(--shadow-card)]">
-          <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">Karma · lifetime</p>
-          <p className="mt-1 font-display text-xl font-bold tabular-nums">{user.karma.toLocaleString()}</p>
-          <p className="text-[11px] text-ink-soft">{user.tier} · {user.seasons} seasons</p>
-        </div>
-        <div className="col-span-2 rounded-2xl bg-mint p-4 text-purple-deep shadow-[var(--shadow-glow-mint)]">
-          <p className="text-[10px] uppercase tracking-[0.18em] opacity-70">Season {season.number}</p>
-          <p className="mt-1 font-display text-xl font-bold">{season.daysLeft}d</p>
-          <p className="text-[11px] opacity-80">left to play</p>
-        </div>
+        {data.house && (
+          <>
+            <p className="absolute bottom-[22px] left-[22px] max-w-[150px] rounded-[18px] rounded-bl-[4px] bg-white px-3.5 py-2.5 text-[15px] font-bold leading-tight">
+              {line.text}
+            </p>
+            <Mascot
+              house={data.house}
+              mood={line.mood}
+              level={data.status.index}
+              size={132}
+              className="mascot-bob absolute bottom-2.5 right-3.5"
+            />
+          </>
+        )}
       </section>
 
-      {/* Season progress */}
-      <div className="mt-3 rounded-2xl bg-purple-deep/5 border border-border p-3">
-        <div className="flex justify-between text-[11px] font-medium text-ink-soft">
-          <span>Season progress</span><span>{Math.round(pct)}%</span>
-        </div>
-        <div className="mt-2 h-2 rounded-full bg-border overflow-hidden">
-          <div className="h-full rounded-full bg-gradient-to-r from-purple to-purple-glow" style={{ width: `${pct}%` }} />
-        </div>
-      </div>
+      <MissionCard mission={data.mission} />
 
-      {/* Activity */}
-      <section className="mt-7">
-        <div className="flex items-center justify-between">
-          <h2 className="font-display text-lg font-bold">Recent activity</h2>
-          <button className="text-xs font-semibold text-purple">See all</button>
-        </div>
-        <ul className="mt-3 space-y-2">
-          {activity.map((a) => (
-            <li key={a.id} className="flex items-center gap-3 rounded-2xl border border-border bg-surface px-4 py-3 shadow-[0_2px_8px_-4px_oklch(0.36_0.18_295/0.15)]">
-              <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl font-display font-bold ${
-                a.tag === "referral" ? "bg-yellow text-purple-deep" :
-                a.tag === "camp" ? "bg-mint text-purple-deep" :
-                "bg-purple/10 text-purple"
-              }`}>
-                {a.tag === "referral" ? <Users className="h-5 w-5" /> :
-                 a.tag === "camp" ? <Sparkles className="h-5 w-5" /> :
-                 a.tag === "quiz" ? <HelpCircle className="h-5 w-5" /> :
-                 <Check className="h-5 w-5" />}
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="font-semibold text-sm truncate">{a.label}</p>
-                <p className="text-[11px] text-muted-foreground">{a.when}</p>
-              </div>
-              <span className="font-display text-base font-bold text-purple">+{a.delta}</span>
-            </li>
-          ))}
-        </ul>
+      <section className="grid grid-cols-3 gap-2.5">
+        <Tile className={heroBg} value={`+${num(data.weekKarma)}`} label="за тиждень" />
+        <Tile className="bg-surface" value={data.rank ? String(data.rank) : "—"} label="місце в сезоні" />
+        <Tile
+          className="bg-ink text-white"
+          valueClassName={data.house === "circles" ? "text-circles" : "text-spikes"}
+          value={String(data.missions)}
+          label={`${plural(data.missions, "місія", "місії", "місій")} зроблено`}
+        />
       </section>
 
-      {/* Invite CTA */}
-      <button
-        onClick={() => setInviteOpen(true)}
-        className="mt-5 w-full overflow-hidden rounded-2xl bg-gradient-to-r from-yellow to-yellow-soft p-4 text-left shadow-[var(--shadow-glow-yellow)] active:scale-[0.99] transition"
-      >
-        <div className="flex items-center gap-4">
-          <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-purple-deep text-yellow font-display text-lg font-bold">+300</div>
-          <div className="flex-1">
-            <p className="font-display font-bold text-purple-deep">Invite a friend</p>
-            <p className="text-xs text-purple-deep/70">You both pocket 300 PNT.</p>
-          </div>
-          <span className="text-purple-deep font-bold">→</span>
-        </div>
-      </button>
-
-      <InviteSheet open={inviteOpen} onClose={() => setInviteOpen(false)} />
+      {data.referral && <InviteCard referral={data.referral} house={data.house} />}
     </div>
+  );
+}
+
+function Tile({
+  value,
+  label,
+  className,
+  valueClassName = "",
+}: {
+  value: string;
+  label: string;
+  className: string;
+  valueClassName?: string;
+}) {
+  return (
+    <div className={`flex flex-col gap-0.5 rounded-[22px] px-3 py-3.5 ${className}`}>
+      <span className={`font-display text-xl font-black ${valueClassName}`}>{value}</span>
+      <span className="text-xs font-semibold">{label}</span>
+    </div>
+  );
+}
+
+function MissionCard({ mission }: { mission: HomeData["mission"] }) {
+  if (!mission) {
+    return (
+      <section className="flex flex-col gap-1.5 rounded-[30px] bg-surface p-[18px]">
+        <p className="text-xs font-bold text-action">Місія тижня</p>
+        <p className="text-[17px] font-extrabold leading-snug tracking-tight">Нова місія з'явиться в каналі</p>
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          Щотижня — одне завдання для тебе й твого Дому. Виконуй і приноси бали своїм.
+        </p>
+      </section>
+    );
+  }
+  return (
+    <section className="flex flex-col gap-3 rounded-[30px] bg-surface p-[18px]">
+      <div className="flex flex-col gap-1">
+        <p className="text-xs font-bold text-action">Місія тижня</p>
+        <p className="text-[22px] font-extrabold leading-tight tracking-tight">{mission.title}</p>
+      </div>
+      {mission.done ? (
+        <p className="rounded-[20px] bg-muted px-4 py-3.5 text-center text-[15px] font-bold">
+          Роботу надіслано. Чекаємо на вожатих
+        </p>
+      ) : (
+        <a
+          href={`https://t.me/${BOT_USERNAME}?start=m_${mission.id}`}
+          onClick={() => haptic("tap")}
+          className="tactile mb-1.5 flex min-h-[58px] items-center justify-center rounded-[20px] bg-action text-[17px] font-extrabold text-white"
+        >
+          Здати місію · +{mission.reward}
+        </a>
+      )}
+      <p className="font-hand -rotate-1 text-[21px]">{deadline(mission.closesAt)}</p>
+    </section>
+  );
+}
+
+/**
+ * Two ways to pass the family code on, one tap each:
+ * - to a friend ("show this to your parents"),
+ * - to your own parents (a message they can forward to other parents).
+ * The link carries the code, so nobody has to type it.
+ */
+function InviteCard({
+  referral,
+  house,
+}: {
+  referral: NonNullable<HomeData["referral"]>;
+  house: HomeData["house"];
+}) {
+  const [sent, setSent] = useState<string | null>(null);
+  const where = house ? ` у ${HOUSE_NAME[house]}` : "";
+
+  const share = async (to: "friend" | "parents") => {
+    haptic("tap");
+    const text =
+      to === "friend"
+        ? `Привіт! Я їжджу в Point Camp і хочу, щоб наступного разу ми поїхали разом${where}. Покажи це батькам: з кодом ${referral.code} знижка ${referral.discountText} і вам, і нам.`
+        : `Наш код у Point Camp — ${referral.code}. Якщо друзі питатимуть про табір, перешліть їм це повідомлення: з кодом знижка ${referral.discountText} і їм, і нам.`;
+    const how = await shareText(text, referral.url);
+    setSent(how === "copied" ? "Текст скопійовано" : null);
+  };
+
+  return (
+    <section className="flex flex-col gap-3 rounded-[30px] bg-surface p-[18px]">
+      <div className="flex items-baseline justify-between gap-3">
+        <p className="text-[17px] font-extrabold tracking-tight">Поклич друга{where}</p>
+        <p className="text-[19px] font-extrabold tracking-[0.06em]">{referral.code}</p>
+      </div>
+      <p className="text-sm leading-relaxed text-muted-foreground">
+        Друг їде з твоїм кодом — знижка {referral.discountText} обом родинам, а тобі й Дому Карма.
+      </p>
+      <div className="grid grid-cols-2 gap-2.5">
+        <button
+          type="button"
+          onClick={() => share("friend")}
+          className="min-h-[50px] rounded-[18px] bg-ink text-[15px] font-bold text-white"
+        >
+          Надіслати другу
+        </button>
+        <button
+          type="button"
+          onClick={() => share("parents")}
+          className="min-h-[50px] rounded-[18px] bg-muted text-[15px] font-bold"
+        >
+          Надіслати батькам
+        </button>
+      </div>
+      {sent && <p className="text-xs font-semibold text-ok">{sent}</p>}
+    </section>
   );
 }

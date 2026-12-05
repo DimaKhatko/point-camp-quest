@@ -1,4 +1,4 @@
-// Server-only user store: the first-login flow and admin verification actions.
+// Server-only user store: the first-login flow and team verification actions.
 //
 // Every assignment runs inside a Firestore transaction so the House counters
 // can't drift under concurrent logins / double-clicks, and assignment only
@@ -9,7 +9,9 @@ import "@tanstack/react-start/server-only";
 import { FieldValue, type Timestamp } from "firebase-admin/firestore";
 
 import { db } from "./firebase-admin";
-import { addToHouse, assignSmallerHouse, countersRef, readCounters } from "./houses";
+import { addToHouse, assignSmallerHouse, countersRef, isHouse, readCounters } from "./houses";
+import { invites, members, newMemberDoc, parseInviteCode } from "./members";
+import type { MemberDoc } from "./store";
 import type { AppEntryResult, House, PendingUser, UserStatus } from "../lib/app-entry";
 import type { VerifiedTelegramUser } from "./validate-telegram-init-data";
 
@@ -25,6 +27,8 @@ interface UserDoc {
   photoUrl: string | null;
   status: UserStatus;
   house: House | null;
+  /** Game profile this account is bound to (set when the user becomes active). */
+  memberId?: string | null;
   referredBy: number | null;
   createdAt: Timestamp;
   lastActiveAt: Timestamp;
@@ -61,12 +65,21 @@ export function parseReferral(startParam: string | null, selfId: number): number
   return inviterId;
 }
 
+function displayName(u: { firstName: string | null; username: string | null }): string {
+  return u.firstName?.trim() || u.username || "Учасник";
+}
+
 /**
  * First-login flow, idempotent and transactional.
- * - Existing user: only bump lastActiveAt; never touch house/status.
- * - New user with a valid referral: auto-balance into the smaller House, active.
- * - New user without a referral: pending, no House (may be a returning veteran
- *   the app can't distinguish from a walk-in — so don't auto-balance).
+ *
+ * - With a personal code from a House card (`c_<CODE>`): bind this Telegram
+ *   account to the member the code belongs to and activate with that member's
+ *   House. Works for a brand-new user and for one still waiting in the queue.
+ * - Existing active/rejected user: only bump lastActiveAt. House and status
+ *   never change. (An active user from before members existed gets a member
+ *   profile created here, once.)
+ * - Anyone else: pending, no House. A `ref_<id>` link is recorded but no longer
+ *   admits anyone — only a card or the team can let a person into the game.
  */
 export async function runFirstLogin(input: {
   user: VerifiedTelegramUser;
@@ -75,34 +88,107 @@ export async function runFirstLogin(input: {
   const { user, startParam } = input;
   const ref = userRef(user.id);
   const referredBy = parseReferral(startParam, user.id);
+  const code = parseInviteCode(startParam);
 
   return db.runTransaction(async (tx) => {
-    const snap = await tx.get(ref); // READ
+    // ---- READS (all before any write) ----
+    const snap = await tx.get(ref);
+    const existing = snap.exists ? (snap.data() as UserDoc) : null;
 
-    if (snap.exists) {
-      const existing = snap.data() as UserDoc;
-      tx.update(ref, { lastActiveAt: FieldValue.serverTimestamp() }); // WRITE
-      return { status: existing.status, house: existing.house ?? null };
+    if (existing && existing.status !== "pending") {
+      if (existing.status === "active" && !existing.memberId) {
+        // Legacy active user: give them a game profile.
+        const memberRef = members().doc();
+        tx.set(memberRef, {
+          ...newMemberDoc({
+            name: displayName(existing),
+            house: existing.house ?? null,
+            telegramId: user.id,
+          }),
+          createdAt: FieldValue.serverTimestamp(),
+        });
+        tx.update(ref, { memberId: memberRef.id, lastActiveAt: FieldValue.serverTimestamp() });
+        return { status: "active", house: existing.house ?? null, memberId: memberRef.id };
+      }
+      tx.update(ref, { lastActiveAt: FieldValue.serverTimestamp() });
+      return {
+        status: existing.status,
+        house: existing.house ?? null,
+        memberId: existing.memberId ?? null,
+      };
     }
 
-    const base = {
+    let redeem: { memberId: string; house: House | null; inviteCode: string } | null = null;
+    let codeProblem: AppEntryResult["codeProblem"];
+    if (code) {
+      const inviteSnap = await tx.get(invites().doc(code));
+      const invite = inviteSnap.data() as { memberId?: string; usedBy?: number | null } | undefined;
+      if (!inviteSnap.exists || !invite?.memberId) {
+        codeProblem = "unknown_code";
+      } else if (invite.usedBy != null && invite.usedBy !== user.id) {
+        codeProblem = "code_used";
+      } else {
+        const memberSnap = await tx.get(members().doc(invite.memberId));
+        const m = memberSnap.data() as Partial<MemberDoc> | undefined;
+        if (!memberSnap.exists || !m) {
+          codeProblem = "unknown_code";
+        } else if (m.telegramId != null && m.telegramId !== user.id) {
+          codeProblem = "code_used";
+        } else if (m.active === false || m.consent === false) {
+          codeProblem = "not_allowed";
+        } else {
+          redeem = {
+            memberId: memberSnap.id,
+            house: isHouse(m.house) ? m.house : null,
+            inviteCode: code,
+          };
+        }
+      }
+    }
+    const counters = redeem?.house ? await readCounters(db, tx) : null;
+
+    // ---- WRITES ----
+    const identity = {
       ...identityFields(user),
-      createdAt: FieldValue.serverTimestamp(),
       lastActiveAt: FieldValue.serverTimestamp(),
     };
 
-    if (referredBy !== null) {
-      // Referred: skip the queue, auto-balance, active.
-      const counters = await readCounters(db, tx); // READ (before any write)
-      const { house, next } = assignSmallerHouse(counters);
-      tx.set(ref, { ...base, status: "active", house, referredBy }); // WRITE
-      tx.set(countersRef(db), next); // WRITE
-      return { status: "active", house };
+    if (redeem) {
+      const fields = { status: "active", house: redeem.house, memberId: redeem.memberId };
+      if (existing) {
+        tx.update(ref, { ...identity, ...fields });
+      } else {
+        tx.set(ref, {
+          ...identity,
+          ...fields,
+          referredBy: null,
+          createdAt: FieldValue.serverTimestamp(),
+        });
+      }
+      tx.update(members().doc(redeem.memberId), { telegramId: user.id });
+      tx.update(invites().doc(redeem.inviteCode), {
+        usedBy: user.id,
+        usedAt: FieldValue.serverTimestamp(),
+      });
+      if (redeem.house && counters) {
+        tx.set(countersRef(db), addToHouse(counters, redeem.house));
+      }
+      return { status: "active", house: redeem.house, memberId: redeem.memberId };
     }
 
-    // Walk-in: pending, no House, no auto-balance.
-    tx.set(ref, { ...base, status: "pending", house: null, referredBy: null }); // WRITE
-    return { status: "pending", house: null };
+    if (existing) {
+      tx.update(ref, { lastActiveAt: FieldValue.serverTimestamp() });
+    } else {
+      tx.set(ref, {
+        ...identity,
+        status: "pending",
+        house: null,
+        memberId: null,
+        referredBy,
+        createdAt: FieldValue.serverTimestamp(),
+      });
+    }
+    return { status: "pending", house: null, memberId: null, codeProblem };
   });
 }
 
@@ -139,12 +225,17 @@ export async function confirmHouse(telegramId: number, house: House): Promise<Ap
     if (!snap.exists) throw notFound();
     const u = snap.data() as UserDoc;
     if (u.status !== "pending") {
-      return { status: u.status, house: u.house ?? null };
+      return { status: u.status, house: u.house ?? null, memberId: u.memberId ?? null };
     }
     const counters = await readCounters(db, tx); // READ (before any write)
-    tx.update(ref, { status: "active", house }); // WRITE
+    const memberRef = members().doc();
+    tx.set(memberRef, {
+      ...newMemberDoc({ name: displayName(u), house, telegramId }),
+      createdAt: FieldValue.serverTimestamp(),
+    }); // WRITE
+    tx.update(ref, { status: "active", house, memberId: memberRef.id }); // WRITE
     tx.set(countersRef(db), addToHouse(counters, house)); // WRITE
-    return { status: "active", house };
+    return { status: "active", house, memberId: memberRef.id };
   });
 }
 
@@ -156,13 +247,18 @@ export async function admitNewcomer(telegramId: number): Promise<AppEntryResult>
     if (!snap.exists) throw notFound();
     const u = snap.data() as UserDoc;
     if (u.status !== "pending") {
-      return { status: u.status, house: u.house ?? null };
+      return { status: u.status, house: u.house ?? null, memberId: u.memberId ?? null };
     }
     const counters = await readCounters(db, tx); // READ (before any write)
     const { house, next } = assignSmallerHouse(counters);
-    tx.update(ref, { status: "active", house }); // WRITE
+    const memberRef = members().doc();
+    tx.set(memberRef, {
+      ...newMemberDoc({ name: displayName(u), house, telegramId }),
+      createdAt: FieldValue.serverTimestamp(),
+    }); // WRITE
+    tx.update(ref, { status: "active", house, memberId: memberRef.id }); // WRITE
     tx.set(countersRef(db), next); // WRITE
-    return { status: "active", house };
+    return { status: "active", house, memberId: memberRef.id };
   });
 }
 
@@ -177,9 +273,9 @@ export async function rejectUser(telegramId: number): Promise<AppEntryResult> {
     if (!snap.exists) throw notFound();
     const u = snap.data() as UserDoc;
     if (u.status !== "pending") {
-      return { status: u.status, house: u.house ?? null };
+      return { status: u.status, house: u.house ?? null, memberId: u.memberId ?? null };
     }
     tx.update(ref, { status: "rejected" }); // WRITE
-    return { status: "rejected", house: null };
+    return { status: "rejected", house: null, memberId: null };
   });
 }
