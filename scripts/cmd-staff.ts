@@ -37,12 +37,10 @@ export default async function staff(args: Args): Promise<void> {
     await ref.set({ active: false }, { merge: true });
     console.log(`✓ ${id} більше не в команді. Його бали в журналі лишаються.`);
   } else die("staff add <telegramId> | staff remove <telegramId> | staff list");
-  await store
-    .adminLog()
-    .add({
-      action: `staff_${action}`,
-      telegramId: id,
-      by: ownerId(),
-      at: FieldValue.serverTimestamp(),
-    });
+  await store.adminLog().add({
+    action: `staff_${action}`,
+    telegramId: id,
+    by: ownerId(),
+    at: FieldValue.serverTimestamp(),
+  });
 }

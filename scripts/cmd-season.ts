@@ -99,14 +99,12 @@ export default async function season(args: Args): Promise<void> {
         key: `carry:${id}`,
       });
     }
-    await store
-      .adminLog()
-      .add({
-        action: "season_open",
-        seasonId: id,
-        by: ownerId(),
-        at: FieldValue.serverTimestamp(),
-      });
+    await store.adminLog().add({
+      action: "season_open",
+      seasonId: id,
+      by: ownerId(),
+      at: FieldValue.serverTimestamp(),
+    });
     console.log(
       "✓ Сезон відкрито. Особисті бали сезону в учасників почнуться з нуля, Карма лишається.",
     );
@@ -129,15 +127,13 @@ export default async function season(args: Args): Promise<void> {
     if (currentSeasonId === id)
       batch.set(store.appMeta(), { currentSeasonId: null }, { merge: true });
     await batch.commit();
-    await store
-      .adminLog()
-      .add({
-        action: "season_close",
-        seasonId: id,
-        winner,
-        by: ownerId(),
-        at: FieldValue.serverTimestamp(),
-      });
+    await store.adminLog().add({
+      action: "season_close",
+      seasonId: id,
+      winner,
+      by: ownerId(),
+      at: FieldValue.serverTimestamp(),
+    });
     console.log("✓ Сезон закрито.");
   } else die("season status | season open <id> … | season close <id>");
 }

@@ -40,15 +40,13 @@ export default async function member(args: Args): Promise<void> {
   if (!snap.exists) die(`Учасника ${id} немає.`);
   const m = snap.data()!;
   const log = (extra: Record<string, unknown> = {}) =>
-    store
-      .adminLog()
-      .add({
-        action: `member_${action}`,
-        memberId: id,
-        by: ownerId(),
-        at: FieldValue.serverTimestamp(),
-        ...extra,
-      });
+    store.adminLog().add({
+      action: `member_${action}`,
+      memberId: id,
+      by: ownerId(),
+      at: FieldValue.serverTimestamp(),
+      ...extra,
+    });
 
   if (action === "house") {
     if (value !== "circles" && value !== "spikes") die("member house <id> circles|spikes");

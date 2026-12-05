@@ -105,14 +105,12 @@ export default async function importRoster(args: Args): Promise<void> {
     ops.slice(i, i + 400).forEach((op) => op(batch));
     await batch.commit();
   }
-  await store
-    .adminLog()
-    .add({
-      action: "import_roster",
-      created: plan.length,
-      updated: known.length,
-      by: ownerId(),
-      at: FieldValue.serverTimestamp(),
-    });
+  await store.adminLog().add({
+    action: "import_roster",
+    created: plan.length,
+    updated: known.length,
+    by: ownerId(),
+    at: FieldValue.serverTimestamp(),
+  });
   console.log(`✓ Записано. Далі: bun run karma cards — картки для друку.`);
 }
