@@ -4,7 +4,17 @@ import "@tanstack/react-start/server-only";
 import type { Timestamp } from "firebase-admin/firestore";
 
 import { getAppMeta } from "./config";
-import { boards, members, missions, seasons, seasonState, submissions, memberState, type MemberDoc, type SeasonDoc } from "./store";
+import {
+  boards,
+  members,
+  missions,
+  seasons,
+  seasonState,
+  submissions,
+  memberState,
+  type MemberDoc,
+  type SeasonDoc,
+} from "./store";
 import { isHouse } from "./houses";
 import type { BoardRow, HomeData, HousesData } from "../lib/api-types";
 import type { House, Role } from "../lib/app-entry";
@@ -29,7 +39,10 @@ function referralUrl(landingUrl: string, code: string): string | null {
   return `${landingUrl}${sep}ref=${encodeURIComponent(code)}`;
 }
 
-export async function getHomeData(actor: { memberId: string; role: Role | null }): Promise<HomeData> {
+export async function getHomeData(actor: {
+  memberId: string;
+  role: Role | null;
+}): Promise<HomeData> {
   const meta = await getAppMeta();
   const seasonId = meta.currentSeasonId;
   const [memberSnap, seasonSnap, boardSnap, missionSnap] = await Promise.all([
@@ -56,7 +69,10 @@ export async function getHomeData(actor: { memberId: string; role: Role | null }
 
   // The mission to show: an open one from the current season, soonest deadline.
   const open = missionSnap.docs
-    .map((d) => ({ id: d.id, ...(d.data() as { title?: string; reward?: number; closesAt?: Timestamp; seasonId?: string }) }))
+    .map((d) => ({
+      id: d.id,
+      ...(d.data() as { title?: string; reward?: number; closesAt?: Timestamp; seasonId?: string }),
+    }))
     .filter((x) => (x.closesAt?.toMillis() ?? 0) > now && (!x.seasonId || x.seasonId === seasonId))
     .sort((a, b) => (a.closesAt?.toMillis() ?? 0) - (b.closesAt?.toMillis() ?? 0))[0];
   let mission: HomeData["mission"] = null;
@@ -98,11 +114,22 @@ export async function getHomeData(actor: { memberId: string; role: Role | null }
   };
 }
 
-export async function getHousesData(actor: { memberId: string | null; house: House | null }): Promise<HousesData> {
+export async function getHousesData(actor: {
+  memberId: string | null;
+  house: House | null;
+}): Promise<HousesData> {
   const meta = await getAppMeta();
   const empty = { circles: { sum: 0, active: 0 }, spikes: { sum: 0, active: 0 } };
   if (!meta.currentSeasonId) {
-    return { season: null, score: empty, myHouse: actor.house, me: null, top: [], total: 0, recent: [] };
+    return {
+      season: null,
+      score: empty,
+      myHouse: actor.house,
+      me: null,
+      top: [],
+      total: 0,
+      recent: [],
+    };
   }
   const [seasonSnap, boardSnap] = await Promise.all([
     seasons().doc(meta.currentSeasonId).get(),
@@ -110,7 +137,15 @@ export async function getHousesData(actor: { memberId: string | null; house: Hou
   ]);
   const season = seasonState(seasonSnap);
   if (!season) {
-    return { season: null, score: empty, myHouse: actor.house, me: null, top: [], total: 0, recent: [] };
+    return {
+      season: null,
+      score: empty,
+      myHouse: actor.house,
+      me: null,
+      top: [],
+      total: 0,
+      recent: [],
+    };
   }
   const doc = seasonSnap.data() as Partial<SeasonDoc>;
   const start = doc.startsAt?.toMillis() ?? Date.now();

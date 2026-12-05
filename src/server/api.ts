@@ -78,7 +78,8 @@ export const staffAward = createServerFn({ method: "POST" })
     if (!isRecord(data)) throw new Error("invalid payload");
     const { token, memberId, house, amount, reason, key } = data;
     if (typeof token !== "string") throw new Error("token is required");
-    if (typeof key !== "string" || key.length < 8 || key.length > 64) throw new Error("key is required");
+    if (typeof key !== "string" || key.length < 8 || key.length > 64)
+      throw new Error("key is required");
     if (typeof amount !== "number" || !Number.isInteger(amount) || amount <= 0 || amount > 500) {
       throw new Error("amount must be an integer between 1 and 500");
     }
@@ -96,7 +97,10 @@ export const staffAward = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<AwardReceipt> => {
     const { requireStaff } = await import("./session");
     const actor = await requireStaff(data.token);
-    const [{ award }, { KarmaError }] = await Promise.all([import("./award"), import("../lib/karma")]);
+    const [{ award }, { KarmaError }] = await Promise.all([
+      import("./award"),
+      import("../lib/karma"),
+    ]);
     try {
       const out = await award({
         memberId: data.memberId,
@@ -173,7 +177,8 @@ export const staffResolve = createServerFn({ method: "POST" })
       throw new Error("invalid action");
     }
     if (action === "confirm_house" && !isHouseValue(house)) throw new Error("house is required");
-    if (action === "bind_member" && typeof memberId !== "string") throw new Error("memberId is required");
+    if (action === "bind_member" && typeof memberId !== "string")
+      throw new Error("memberId is required");
     return {
       token,
       telegramId,

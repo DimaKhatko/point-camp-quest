@@ -62,7 +62,12 @@ export function AuthGate({ children }: { children: ReactNode }) {
         <Screen>
           <div className="flex items-end gap-2">
             <Mascot house="circles" mood="calm" size={72} className="mascot-bob" />
-            <Mascot house="spikes" mood="calm" size={72} className="mascot-bob [animation-delay:0.4s]" />
+            <Mascot
+              house="spikes"
+              mood="calm"
+              size={72}
+              className="mascot-bob [animation-delay:0.4s]"
+            />
           </div>
           <p className="text-sm font-semibold text-muted-foreground">Шукаємо твій Дім…</p>
         </Screen>
@@ -112,8 +117,8 @@ export function AuthGate({ children }: { children: ReactNode }) {
             </p>
           )}
           <p className="text-[15px] leading-relaxed text-muted-foreground">
-            Щоб увійти в гру, відскануй QR зі своєї картки Дому. Немає картки? Напиши вожатому —
-            він додасть тебе вручну.
+            Щоб увійти в гру, відскануй QR зі своєї картки Дому. Немає картки? Напиши вожатому — він
+            додасть тебе вручну.
           </p>
           <p className="font-hand -rotate-2 text-2xl">твій Дім уже чекає</p>
         </Screen>

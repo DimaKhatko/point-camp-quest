@@ -44,11 +44,7 @@ function entryIdFromKey(key: string): string {
   return key.replace(/[^A-Za-z0-9:_-]/g, "_").slice(0, 200);
 }
 
-function applyPlan(
-  tx: Transaction,
-  entryRef: DocumentReference,
-  plan: AwardPlan,
-): void {
+function applyPlan(tx: Transaction, entryRef: DocumentReference, plan: AwardPlan): void {
   tx.set(entryRef, plan.entry);
   if (plan.member) {
     tx.update(members().doc(plan.member.id), memberPatch(plan.member));
@@ -100,10 +96,15 @@ export async function award(request: AwardRequest): Promise<AwardOutcome> {
 
     const season = seasonSnap ? seasonState(seasonSnap) : null;
     const live = season && seasonSnap?.data()?.status === "active" ? season : null;
-    const plan = planAward(memberSnap ? memberState(memberSnap) : null, live, { ...input, at }, {
-      timezone: meta.config.timezone,
-      statuses: meta.config.statuses,
-    });
+    const plan = planAward(
+      memberSnap ? memberState(memberSnap) : null,
+      live,
+      { ...input, at },
+      {
+        timezone: meta.config.timezone,
+        statuses: meta.config.statuses,
+      },
+    );
     applyPlan(tx, entryRef, plan);
     return {
       entryId: entryRef.id,

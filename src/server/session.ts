@@ -42,7 +42,8 @@ export interface Actor {
 
 /** Verify a session token and load who it belongs to. Throws a 401 Response. */
 export async function requireActor(token: unknown): Promise<Actor> {
-  if (typeof token !== "string" || token.length === 0) throw fail(401, "Unauthorized", "no_session");
+  if (typeof token !== "string" || token.length === 0)
+    throw fail(401, "Unauthorized", "no_session");
   const result = verifySessionToken(token, secret(), Math.floor(Date.now() / 1000));
   if (!result.ok) throw fail(401, "Unauthorized", result.failure);
 

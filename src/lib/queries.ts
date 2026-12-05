@@ -16,8 +16,18 @@ const DEMO_HOME: HomeData = {
   rank: 7,
   missions: 3,
   lead: 290,
-  mission: { id: "demo", title: "Форма твого Дому", reward: 50, closesAt: Date.now() + 3 * 86_400_000, done: false },
-  referral: { code: "MARK27", url: "https://croatia.pointcamp.com.ua?ref=MARK27", discountText: "50 €" },
+  mission: {
+    id: "demo",
+    title: "Форма твого Дому",
+    reward: 50,
+    closesAt: Date.now() + 3 * 86_400_000,
+    done: false,
+  },
+  referral: {
+    code: "MARK27",
+    url: "https://croatia.pointcamp.com.ua?ref=MARK27",
+    discountText: "50 €",
+  },
   role: "owner",
 };
 

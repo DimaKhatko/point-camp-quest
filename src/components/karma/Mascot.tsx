@@ -54,9 +54,31 @@ export function Mascot({
 
       {level >= 3 ? (
         <g>
-          <rect x={lx - 11} y={eyeY - 8} width="22" height="15" rx="6" fill="var(--color-action)" stroke="#fff" strokeWidth="2.5" />
-          <rect x={rx - 11} y={eyeY - 8} width="22" height="15" rx="6" fill="var(--color-action)" stroke="#fff" strokeWidth="2.5" />
-          <path d={`M${lx + 11} ${eyeY - 1} L${rx - 11} ${eyeY - 1}`} stroke="#fff" strokeWidth="2.5" />
+          <rect
+            x={lx - 11}
+            y={eyeY - 8}
+            width="22"
+            height="15"
+            rx="6"
+            fill="var(--color-action)"
+            stroke="#fff"
+            strokeWidth="2.5"
+          />
+          <rect
+            x={rx - 11}
+            y={eyeY - 8}
+            width="22"
+            height="15"
+            rx="6"
+            fill="var(--color-action)"
+            stroke="#fff"
+            strokeWidth="2.5"
+          />
+          <path
+            d={`M${lx + 11} ${eyeY - 1} L${rx - 11} ${eyeY - 1}`}
+            stroke="#fff"
+            strokeWidth="2.5"
+          />
         </g>
       ) : (
         <g>
@@ -91,9 +113,20 @@ export function Mascot({
 
       {level === 2 &&
         (spike ? (
-          <path d="M43 48 L77 48" stroke="var(--color-action)" strokeWidth="7" strokeLinecap="round" />
+          <path
+            d="M43 48 L77 48"
+            stroke="var(--color-action)"
+            strokeWidth="7"
+            strokeLinecap="round"
+          />
         ) : (
-          <path d="M19 38 Q60 20 101 38" stroke="var(--color-action)" strokeWidth="7" strokeLinecap="round" fill="none" />
+          <path
+            d="M19 38 Q60 20 101 38"
+            stroke="var(--color-action)"
+            strokeWidth="7"
+            strokeLinecap="round"
+            fill="none"
+          />
         ))}
 
       {level >= 4 && (
@@ -110,13 +143,25 @@ export function Mascot({
 }
 
 /** Small House mark for chips and lists: a dot or a triangle. */
-export function HouseMark({ house, size = 12, color = "var(--color-ink)" }: { house: House; size?: number; color?: string }) {
+export function HouseMark({
+  house,
+  size = 12,
+  color = "var(--color-ink)",
+}: {
+  house: House;
+  size?: number;
+  color?: string;
+}) {
   return house === "spikes" ? (
     <svg aria-hidden="true" width={size} height={size} viewBox="0 0 100 100">
       <path d="M50 8 L94 90 L6 90 Z" fill={color} />
     </svg>
   ) : (
-    <span aria-hidden="true" className="inline-block rounded-full" style={{ width: size, height: size, background: color }} />
+    <span
+      aria-hidden="true"
+      className="inline-block rounded-full"
+      style={{ width: size, height: size, background: color }}
+    />
   );
 }
 

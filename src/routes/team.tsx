@@ -87,7 +87,9 @@ function AwardPanel() {
         : await staffAward({
             data: {
               token: session!,
-              ...(target.kind === "house" ? { house: target.house } : { memberId: target.member.id }),
+              ...(target.kind === "house"
+                ? { house: target.house }
+                : { memberId: target.member.id }),
               amount,
               reason,
               key,
@@ -111,7 +113,9 @@ function AwardPanel() {
     setError(null);
     try {
       if (!demo) await staffUndo({ data: { token: session!, entryId: receipt.entryId } });
-      setReceipts((rs) => rs.map((r) => (r.entryId === receipt.entryId ? { ...r, undone: true } : r)));
+      setReceipts((rs) =>
+        rs.map((r) => (r.entryId === receipt.entryId ? { ...r, undone: true } : r)),
+      );
       void queryClient.invalidateQueries({ queryKey: ["houses"] });
     } catch {
       setError("Не вдалося скасувати.");
@@ -159,7 +163,9 @@ function AwardPanel() {
           className="min-h-12 rounded-2xl border border-border bg-surface px-3.5 text-[15px]"
         />
         <div className="flex max-h-[168px] flex-wrap gap-2 overflow-y-auto">
-          {roster.isPending && <p className="text-sm text-muted-foreground">Завантажуємо список…</p>}
+          {roster.isPending && (
+            <p className="text-sm text-muted-foreground">Завантажуємо список…</p>
+          )}
           {people.map((m) => {
             const on = target.kind === "member" && target.member.id === m.id;
             return (
@@ -172,7 +178,9 @@ function AwardPanel() {
                   on ? "bg-ink text-white" : "bg-surface"
                 }`}
               >
-                {m.house && <HouseMark house={m.house} size={10} color={on ? "#fff" : "var(--color-ink)"} />}
+                {m.house && (
+                  <HouseMark house={m.house} size={10} color={on ? "#fff" : "var(--color-ink)"} />
+                )}
                 {m.name}
               </button>
             );
@@ -232,7 +240,11 @@ function AwardPanel() {
         </div>
       </section>
 
-      {error && <p className="rounded-2xl bg-surface px-4 py-3 text-sm font-semibold text-destructive">{error}</p>}
+      {error && (
+        <p className="rounded-2xl bg-surface px-4 py-3 text-sm font-semibold text-destructive">
+          {error}
+        </p>
+      )}
 
       <button
         type="button"
@@ -283,12 +295,23 @@ function QueuePanel() {
     queryFn: (): Promise<PendingUser[]> =>
       demo
         ? Promise.resolve([
-            { telegramId: 1, username: "davyd", firstName: "Давид", lastName: null, photoUrl: null, createdAt: Date.now() },
+            {
+              telegramId: 1,
+              username: "davyd",
+              firstName: "Давид",
+              lastName: null,
+              photoUrl: null,
+              createdAt: Date.now(),
+            },
           ])
         : staffQueue({ data: { token: session! } }),
   });
 
-  const act = async (telegramId: number, action: AdminAction, extra: { house?: House; memberId?: string } = {}) => {
+  const act = async (
+    telegramId: number,
+    action: AdminAction,
+    extra: { house?: House; memberId?: string } = {},
+  ) => {
     if (busy || demo) return;
     setBusy(true);
     try {
@@ -303,7 +326,11 @@ function QueuePanel() {
   if (queue.isPending) return <p className="text-sm text-muted-foreground">Завантажуємо…</p>;
   const rows = queue.data ?? [];
   if (rows.length === 0) {
-    return <p className="rounded-3xl bg-surface p-5 text-[15px] font-semibold">У черзі нікого. Усі зайшли за картками.</p>;
+    return (
+      <p className="rounded-3xl bg-surface p-5 text-[15px] font-semibold">
+        У черзі нікого. Усі зайшли за картками.
+      </p>
+    );
   }
 
   const small = "min-h-11 rounded-2xl px-3 text-sm font-bold";
@@ -344,16 +371,36 @@ function QueuePanel() {
             </div>
           )}
           <div className="grid grid-cols-2 gap-2">
-            <button type="button" disabled={busy} onClick={() => act(u.telegramId, "confirm_house", { house: "circles" })} className={`${small} bg-circles`}>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => act(u.telegramId, "confirm_house", { house: "circles" })}
+              className={`${small} bg-circles`}
+            >
               Новий у Circles
             </button>
-            <button type="button" disabled={busy} onClick={() => act(u.telegramId, "confirm_house", { house: "spikes" })} className={`${small} bg-spikes`}>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => act(u.telegramId, "confirm_house", { house: "spikes" })}
+              className={`${small} bg-spikes`}
+            >
               Новий у Spikes
             </button>
-            <button type="button" disabled={busy} onClick={() => act(u.telegramId, "admit_newcomer")} className={`${small} bg-muted`}>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => act(u.telegramId, "admit_newcomer")}
+              className={`${small} bg-muted`}
+            >
               Дім за балансом
             </button>
-            <button type="button" disabled={busy} onClick={() => act(u.telegramId, "reject")} className={`${small} bg-muted text-destructive`}>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => act(u.telegramId, "reject")}
+              className={`${small} bg-muted text-destructive`}
+            >
               Не пускати
             </button>
           </div>

@@ -13,7 +13,8 @@ export const Route = createFileRoute("/houses")({
 
 function HousesPage() {
   const houses = useHouses();
-  if (houses.isPending) return <p className="px-6 pt-10 text-sm text-muted-foreground">Завантажуємо…</p>;
+  if (houses.isPending)
+    return <p className="px-6 pt-10 text-sm text-muted-foreground">Завантажуємо…</p>;
   if (houses.isError || !houses.data) {
     return <p className="px-6 pt-10 text-[15px] font-semibold">Не вдалося завантажити рахунок.</p>;
   }
@@ -38,7 +39,10 @@ function Houses({ data }: { data: HousesData }) {
 
   return (
     <div className="relative -mb-28 flex min-h-dvh flex-col text-ink">
-      <section className={`relative px-6 pb-10 pt-[22px] ${HOUSE_BG[rival]}`} style={{ minHeight: `${rivalShare}dvh` }}>
+      <section
+        className={`relative px-6 pb-10 pt-[22px] ${HOUSE_BG[rival]}`}
+        style={{ minHeight: `${rivalShare}dvh` }}
+      >
         <div className="flex items-center justify-between">
           <h1 className="text-[22px] font-extrabold tracking-tight">Доми</h1>
           {data.season && (
@@ -56,7 +60,10 @@ function Houses({ data }: { data: HousesData }) {
         />
       </section>
 
-      <div className="pointer-events-none absolute inset-x-0 z-10 flex justify-center" style={{ top: `calc(${rivalShare}dvh - 18px)` }}>
+      <div
+        className="pointer-events-none absolute inset-x-0 z-10 flex justify-center"
+        style={{ top: `calc(${rivalShare}dvh - 18px)` }}
+      >
         <p className="rounded-[18px] bg-ink px-4 py-2.5 text-xs font-bold text-white">
           {data.season
             ? data.season.type === "online"
@@ -71,7 +78,11 @@ function Houses({ data }: { data: HousesData }) {
         {total > 0 && (
           <div className="mt-3 flex w-fit -rotate-3 flex-col">
             <span className="font-hand text-[26px]">
-              {lead > 0 ? `тримаємо відрив +${num(lead)}` : lead < 0 ? `наздоженемо! −${num(-lead)}` : "порівну!"}
+              {lead > 0
+                ? `тримаємо відрив +${num(lead)}`
+                : lead < 0
+                  ? `наздоженемо! −${num(-lead)}`
+                  : "порівну!"}
             </span>
             <Scribble width={180} />
           </div>
@@ -92,11 +103,23 @@ function Houses({ data }: { data: HousesData }) {
         <span className="flex flex-col gap-0.5">
           <span className="text-[15px] font-extrabold">Рейтинг сезону</span>
           <span className="text-xs font-semibold">
-            {data.me?.rank ? `ти ${data.me.rank}-й із ${data.total}` : `${data.total} ${plural(data.total, "учасник", "учасники", "учасників")} з балами`}
+            {data.me?.rank
+              ? `ти ${data.me.rank}-й із ${data.total}`
+              : `${data.total} ${plural(data.total, "учасник", "учасники", "учасників")} з балами`}
           </span>
         </span>
         <span className="flex size-10 items-center justify-center rounded-full bg-ink">
-          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+          <svg
+            aria-hidden="true"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#fff"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
             <path d="M6 15l6-6 6 6" />
           </svg>
         </span>
@@ -124,7 +147,9 @@ function HouseBlock({
         {HOUSE_NAME[house].toUpperCase()}
         {mine ? " · ТВОЇ" : ""}
       </p>
-      <p className={`font-display font-black leading-none ${big ? "text-[62px]" : "text-[52px]"}`}>{num(score.sum)}</p>
+      <p className={`font-display font-black leading-none ${big ? "text-[62px]" : "text-[52px]"}`}>
+        {num(score.sum)}
+      </p>
       <p className="text-[13px] font-semibold">
         {score.active} {plural(score.active, "активний", "активні", "активних")}
       </p>
@@ -143,7 +168,11 @@ function RankingSheet({ data, onClose }: { data: HousesData; onClose: () => void
       >
         <div className="flex items-center justify-between">
           <h2 className="text-xl font-extrabold tracking-tight">Рейтинг сезону</h2>
-          <button type="button" onClick={onClose} className="min-h-11 rounded-2xl bg-surface px-4 text-sm font-bold">
+          <button
+            type="button"
+            onClick={onClose}
+            className="min-h-11 rounded-2xl bg-surface px-4 text-sm font-bold"
+          >
             Закрити
           </button>
         </div>
@@ -186,8 +215,8 @@ function RankingSheet({ data, onClose }: { data: HousesData; onClose: () => void
           </ol>
         )}
         <p className="text-xs leading-relaxed text-muted-foreground">
-          У рахунок Дому йде обмежена кількість балів від однієї людини за тиждень — щоб вирішувала команда, а
-          не один герой. Твоя Карма при цьому росте без обмежень.
+          У рахунок Дому йде обмежена кількість балів від однієї людини за тиждень — щоб вирішувала
+          команда, а не один герой. Твоя Карма при цьому росте без обмежень.
         </p>
       </div>
     </div>

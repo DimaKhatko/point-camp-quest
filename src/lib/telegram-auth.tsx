@@ -140,7 +140,17 @@ export function TelegramAuthProvider({ children }: { children: ReactNode }) {
       entryLoading,
       entryResolved,
     }),
-    [telegramUser, ready, entry, session, role, entryReason, entryDetail, entryLoading, entryResolved],
+    [
+      telegramUser,
+      ready,
+      entry,
+      session,
+      role,
+      entryReason,
+      entryDetail,
+      entryLoading,
+      entryResolved,
+    ],
   );
 
   return <TelegramAuthContext.Provider value={value}>{children}</TelegramAuthContext.Provider>;

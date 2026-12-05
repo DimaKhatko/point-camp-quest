@@ -17,6 +17,7 @@ export const boards = () => db.collection("boards");
 export const ledger = () => db.collection("ledger");
 export const missions = () => db.collection("missions");
 export const submissions = () => db.collection("submissions");
+export const referrals = () => db.collection("referrals");
 export const adminLog = () => db.collection("adminLog");
 export const appMeta = () => db.collection("meta").doc("app");
 

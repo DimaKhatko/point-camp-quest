@@ -72,7 +72,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       { name: "theme-color", content: "#EFF6F7" },
       { title: "Point Karma" },
-      { name: "description", content: "Твій Дім, Карма і місії Point Camp між змінами." },
+      { name: "description", content: "Твій Дім, Карма і місії PointCamp між змінами." },
       { name: "robots", content: "noindex" },
     ],
     links: [

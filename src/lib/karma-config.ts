@@ -48,7 +48,13 @@ export interface KarmaConfig {
 
 export const DEFAULT_CONFIG: KarmaConfig = {
   timezone: "Europe/Kyiv",
-  amounts: { program: 1000, mission: 50, missionBest: 100, referralMember: 500, referralHouse: 300 },
+  amounts: {
+    program: 1000,
+    mission: 50,
+    missionBest: 100,
+    referralMember: 500,
+    referralHouse: 300,
+  },
   staffAmounts: [10, 25, 50, 100],
   caps: { camp: { period: "day", amount: 150 }, online: { period: "week", amount: 300 } },
   // Names past "Пойнтер" are placeholders until the owner picks them.
@@ -59,7 +65,12 @@ export const DEFAULT_CONFIG: KarmaConfig = {
     { min: 4000, name: "Пойнтер III" },
     { min: 7000, name: "Легенда" },
   ],
-  referral: { sameHouse: true, perFriend: true, landingUrl: "https://croatia.pointcamp.com.ua", discountText: "50 €" },
+  referral: {
+    sameHouse: true,
+    perFriend: true,
+    landingUrl: "https://croatia.pointcamp.com.ua",
+    discountText: "50 €",
+  },
   carryBonus: 500,
 };
 

@@ -73,7 +73,10 @@ export function haptic(kind: "tap" | "success" | "error"): void {
  * Falls back to the system share sheet, then to copying the text.
  * Returns how the text left the app.
  */
-export async function shareText(text: string, url: string | null): Promise<"telegram" | "system" | "copied"> {
+export async function shareText(
+  text: string,
+  url: string | null,
+): Promise<"telegram" | "system" | "copied"> {
   const webApp = getTelegramWebApp();
   if (webApp?.openTelegramLink) {
     const target = url ?? "https://t.me/";

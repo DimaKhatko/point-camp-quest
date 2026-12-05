@@ -101,6 +101,8 @@
 @utility font-display {
   font-family: var(--font-display);
   letter-spacing: -0.03em;
+  /* Keeps the thousands gap in "1 240" visible in any fallback font. */
+  word-spacing: 0.14em;
 }
 
 @utility font-hand {

@@ -17,18 +17,40 @@ const T0 = Date.UTC(2027, 1, 24, 10, 0); // Wed 24 Feb 2027, 12:00 Kyiv
 
 function member(over: Partial<MemberState> = {}): MemberState {
   return {
-    id: "m1", name: "Марк", house: "spikes", karma: 0, seasonId: null, seasonKarma: 0,
-    capKey: null, capUsed: 0, weekKey: null, weekKarma: 0, missions: 0, ...over,
+    id: "m1",
+    name: "Марк",
+    house: "spikes",
+    karma: 0,
+    seasonId: null,
+    seasonKarma: 0,
+    capKey: null,
+    capUsed: 0,
+    weekKey: null,
+    weekKarma: 0,
+    missions: 0,
+    ...over,
   };
 }
 function season(over: Partial<SeasonState> = {}): SeasonState {
   return {
-    id: "s1", type: "online", title: "Сезон", cap: { period: "week", amount: 300 },
-    score: { circles: { sum: 0, active: 0 }, spikes: { sum: 0, active: 0 } }, recent: [], ...over,
+    id: "s1",
+    type: "online",
+    title: "Сезон",
+    cap: { period: "week", amount: 300 },
+    score: { circles: { sum: 0, active: 0 }, spikes: { sum: 0, active: 0 } },
+    recent: [],
+    ...over,
   };
 }
-const give = (amount: number, extra = {}) =>
-  ({ memberId: "m1", amount, kind: "camp" as const, reason: "тест", by: 1, at: T0, ...extra });
+const give = (amount: number, extra = {}) => ({
+  memberId: "m1",
+  amount,
+  kind: "camp" as const,
+  reason: "тест",
+  by: 1,
+  at: T0,
+  ...extra,
+});
 
 describe("time keys", () => {
   test("day and ISO week are computed in Kyiv time", () => {
@@ -46,7 +68,12 @@ describe("time keys", () => {
 
 describe("planAward", () => {
   test("House award raises the House score and nobody's Karma (scenario 4)", () => {
-    const plan = planAward(null, season(), { house: "circles", amount: 50, kind: "camp", reason: "квест", by: 1, at: T0 }, opts);
+    const plan = planAward(
+      null,
+      season(),
+      { house: "circles", amount: 50, kind: "camp", reason: "квест", by: 1, at: T0 },
+      opts,
+    );
     expect(plan.member).toBeNull();
     expect(plan.entry.amount).toBe(0);
     expect(plan.entry.toHouse).toBe(50);
@@ -64,10 +91,12 @@ describe("planAward", () => {
   });
 
   test("past the cap Karma keeps growing, the House score stops (scenario 5)", () => {
-    let m = member(); let s = season();
+    let m = member();
+    let s = season();
     for (const amount of [100, 100, 100, 100]) {
       const plan = planAward(m, s, give(amount), opts);
-      m = plan.member!; s = plan.season!;
+      m = plan.member!;
+      s = plan.season!;
     }
     expect(m.karma).toBe(400);
     expect(m.seasonKarma).toBe(400);
@@ -77,16 +106,33 @@ describe("planAward", () => {
   });
 
   test("the cap resets in a new period", () => {
-    const m = member({ seasonId: "s1", seasonKarma: 300, karma: 300, capKey: "2027-W08", capUsed: 300 });
+    const m = member({
+      seasonId: "s1",
+      seasonKarma: 300,
+      karma: 300,
+      capKey: "2027-W08",
+      capUsed: 300,
+    });
     const nextWeek = T0 + 7 * 86_400_000;
-    const plan = planAward(m, season({ score: { circles: { sum: 0, active: 0 }, spikes: { sum: 300, active: 1 } } }), give(50, { at: nextWeek }), opts);
+    const plan = planAward(
+      m,
+      season({ score: { circles: { sum: 0, active: 0 }, spikes: { sum: 300, active: 1 } } }),
+      give(50, { at: nextWeek }),
+      opts,
+    );
     expect(plan.entry.toHouse).toBe(50);
     expect(plan.member!.capUsed).toBe(50);
     expect(plan.season!.score.spikes.active).toBe(1);
   });
 
   test("a partial amount fits under the cap", () => {
-    const m = member({ seasonId: "s1", seasonKarma: 280, karma: 280, capKey: "2027-W08", capUsed: 280 });
+    const m = member({
+      seasonId: "s1",
+      seasonKarma: 280,
+      karma: 280,
+      capKey: "2027-W08",
+      capUsed: 280,
+    });
     const plan = planAward(m, season(), give(50), opts);
     expect(plan.entry.toHouse).toBe(20);
     expect(plan.entry.capDelta).toBe(20);
@@ -110,14 +156,26 @@ describe("planAward", () => {
   });
 
   test("bypassCap counts in full and leaves the cap untouched", () => {
-    const m = member({ seasonId: "s1", seasonKarma: 300, karma: 300, capKey: "2027-W08", capUsed: 300 });
+    const m = member({
+      seasonId: "s1",
+      seasonKarma: 300,
+      karma: 300,
+      capKey: "2027-W08",
+      capUsed: 300,
+    });
     const plan = planAward(m, season(), give(100, { kind: "bonus", bypassCap: true }), opts);
     expect(plan.entry.toHouse).toBe(100);
     expect(plan.member!.capUsed).toBe(300);
   });
 
   test("a new season starts the member's season counters from zero", () => {
-    const m = member({ karma: 900, seasonId: "old", seasonKarma: 700, capKey: "2027-W08", capUsed: 300 });
+    const m = member({
+      karma: 900,
+      seasonId: "old",
+      seasonKarma: 700,
+      capKey: "2027-W08",
+      capUsed: 300,
+    });
     const plan = planAward(m, season({ id: "new" }), give(50), opts);
     expect(plan.member!.seasonId).toBe("new");
     expect(plan.member!.seasonKarma).toBe(50);
@@ -149,8 +207,17 @@ describe("planAward", () => {
     expect(() => planAward(member(), season(), give(-5), opts)).toThrow(KarmaError);
     expect(() => planAward(member(), season(), give(1.5), opts)).toThrow(KarmaError);
     expect(() => planAward(null, season(), give(10), opts)).toThrow(KarmaError);
-    expect(() => planAward(null, null, { house: "circles", amount: 10, kind: "camp", reason: "x", by: 1, at: T0 }, opts)).toThrow(KarmaError);
-    expect(() => planAward(member(), season(), { ...give(10), house: "circles" }, opts)).toThrow(KarmaError);
+    expect(() =>
+      planAward(
+        null,
+        null,
+        { house: "circles", amount: 10, kind: "camp", reason: "x", by: 1, at: T0 },
+        opts,
+      ),
+    ).toThrow(KarmaError);
+    expect(() => planAward(member(), season(), { ...give(10), house: "circles" }, opts)).toThrow(
+      KarmaError,
+    );
   });
 });
 
@@ -160,7 +227,15 @@ describe("planReversal", () => {
     const second = planAward(first.member!, first.season!, give(250), opts);
     expect(second.entry.toHouse).toBe(200);
 
-    const undo = planReversal("e2", second.entry, second.member!, second.season!, 1, T0 + 1000, opts.timezone);
+    const undo = planReversal(
+      "e2",
+      second.entry,
+      second.member!,
+      second.season!,
+      1,
+      T0 + 1000,
+      opts.timezone,
+    );
     expect(undo.entry.amount).toBe(-250);
     expect(undo.entry.toHouse).toBe(-200);
     expect(undo.member).toEqual(first.member);
@@ -175,7 +250,12 @@ describe("planReversal", () => {
   });
 
   test("House award undo", () => {
-    const plan = planAward(null, season(), { house: "circles", amount: 100, kind: "camp", reason: "гра", by: 1, at: T0 }, opts);
+    const plan = planAward(
+      null,
+      season(),
+      { house: "circles", amount: 100, kind: "camp", reason: "гра", by: 1, at: T0 },
+      opts,
+    );
     const undo = planReversal("e1", plan.entry, null, plan.season!, 1, T0, opts.timezone);
     expect(undo.season!.score.circles.sum).toBe(0);
   });
@@ -192,7 +272,9 @@ describe("planReversal", () => {
   test("a reversal cannot be reversed", () => {
     const plan = planAward(member(), season(), give(50), opts);
     const undo = planReversal("e1", plan.entry, plan.member!, plan.season!, 1, T0, opts.timezone);
-    expect(() => planReversal("r1", undo.entry, undo.member!, undo.season!, 1, T0, opts.timezone)).toThrow(KarmaError);
+    expect(() =>
+      planReversal("r1", undo.entry, undo.member!, undo.season!, 1, T0, opts.timezone),
+    ).toThrow(KarmaError);
   });
 });
 
@@ -209,14 +291,26 @@ describe("statusFor", () => {
 
 describe("ledger invariant", () => {
   test("Karma and House score always equal the sum of ledger entries", () => {
-    let m = member(); let s = season(); const ledger = [];
-    const steps = [give(100), give(250, { kind: "mission" }), give(500, { kind: "referral" }), give(1000, { kind: "program" }), give(40, { at: T0 + 8 * 86_400_000 })];
+    let m = member();
+    let s = season();
+    const ledger = [];
+    const steps = [
+      give(100),
+      give(250, { kind: "mission" }),
+      give(500, { kind: "referral" }),
+      give(1000, { kind: "program" }),
+      give(40, { at: T0 + 8 * 86_400_000 }),
+    ];
     for (const step of steps) {
       const plan = planAward(m, s, step, opts);
-      ledger.push(plan.entry); m = plan.member!; s = plan.season ?? s;
+      ledger.push(plan.entry);
+      m = plan.member!;
+      s = plan.season ?? s;
     }
     const undo = planReversal("x", ledger[1]!, m, s, 1, T0, opts.timezone);
-    ledger.push(undo.entry); m = undo.member!; s = undo.season ?? s;
+    ledger.push(undo.entry);
+    m = undo.member!;
+    s = undo.season ?? s;
     expect(m.karma).toBe(ledger.reduce((a, e) => a + e.amount, 0));
     expect(s.score.spikes.sum).toBe(ledger.reduce((a, e) => a + e.toHouse, 0));
   });
