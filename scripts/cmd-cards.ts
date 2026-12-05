@@ -9,9 +9,11 @@ export default async function cards(args: Args): Promise<void> {
   const { store, config } = await open();
   const program = opt(args, "program");
   const out = opt(args, "out") ?? "out/cards.html";
-  // `{bot}` and `{code}` are filled in. The default opens the Mini App straight
-  // from the camera; it needs the Main Mini App set for the bot in BotFather.
-  const template = process.env.CARD_LINK_TEMPLATE ?? "https://t.me/{bot}?startapp=c_{code}";
+  // `{bot}` and `{code}` are filled in. The default goes through the bot, which
+  // binds the account and answers with a button into the game. To open the Mini
+  // App straight from the camera instead (needs the Main Mini App set in
+  // BotFather): CARD_LINK_TEMPLATE="https://t.me/{bot}?startapp=c_{code}"
+  const template = process.env.CARD_LINK_TEMPLATE ?? "https://t.me/{bot}?start=c_{code}";
 
   const [memberSnap, inviteSnap] = await Promise.all([
     store.members().where("active", "==", true).get(),

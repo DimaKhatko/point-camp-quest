@@ -8,6 +8,7 @@ Point Karma — команди власника
 
   Початок
     doctor                                   перевірити ключі, базу і бота
+    webhook set https://<адреса застосунку>   підключити бота | webhook info | webhook off
     staff add <telegramId> --name Оля [--role staff|owner]
     staff remove <telegramId> | staff list
 
@@ -43,6 +44,7 @@ const args = parseArgs(rest);
 
 const commands: Record<string, () => Promise<{ default: (a: typeof args) => Promise<void> }>> = {
   doctor: () => import("./cmd-doctor"),
+  webhook: () => import("./cmd-webhook"),
   staff: () => import("./cmd-staff"),
   import: () => import("./cmd-import"),
   cards: () => import("./cmd-cards"),

@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as TeamRouteImport } from './routes/team'
 import { Route as HousesRouteImport } from './routes/houses'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ApiTelegramRouteImport } from './routes/api/telegram'
 
 const TeamRoute = TeamRouteImport.update({
   id: '/team',
@@ -28,35 +29,44 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiTelegramRoute = ApiTelegramRouteImport.update({
+  id: '/api/telegram',
+  path: '/api/telegram',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/houses': typeof HousesRoute
   '/team': typeof TeamRoute
+  '/api/telegram': typeof ApiTelegramRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/houses': typeof HousesRoute
   '/team': typeof TeamRoute
+  '/api/telegram': typeof ApiTelegramRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/houses': typeof HousesRoute
   '/team': typeof TeamRoute
+  '/api/telegram': typeof ApiTelegramRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/houses' | '/team'
+  fullPaths: '/' | '/houses' | '/team' | '/api/telegram'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/houses' | '/team'
-  id: '__root__' | '/' | '/houses' | '/team'
+  to: '/' | '/houses' | '/team' | '/api/telegram'
+  id: '__root__' | '/' | '/houses' | '/team' | '/api/telegram'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   HousesRoute: typeof HousesRoute
   TeamRoute: typeof TeamRoute
+  ApiTelegramRoute: typeof ApiTelegramRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -82,6 +92,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/telegram': {
+      id: '/api/telegram'
+      path: '/api/telegram'
+      fullPath: '/api/telegram'
+      preLoaderRoute: typeof ApiTelegramRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -89,6 +106,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   HousesRoute: HousesRoute,
   TeamRoute: TeamRoute,
+  ApiTelegramRoute: ApiTelegramRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
